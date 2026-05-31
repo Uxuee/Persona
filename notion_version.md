@@ -1,83 +1,122 @@
-# 📝 Persona: Personal Writing Assistant
+# Persona Manual
 
 | Property | Value |
 | :--- | :--- |
-| **Status** | 🟢 Active |
-| **Category** | 🛠️ Personal Tool / productivity |
-| **Created** | May 31, 2026 |
-| **Author** | Antigravity AI |
-| **Stack** | 🐍 Python / 🌐 Vanilla HTML, CSS, JS |
-| **AI Engine** | ♊ Gemini 1.5/2.5 Flash |
+| Status | Active |
+| Category | Personal productivity tool |
+| Created | May 31, 2026 |
+| Stack | Python, HTML, CSS, JavaScript |
+| AI Providers | Google Gemini, OpenAI |
+| Storage | Local files in `data/` |
 
----
+## Overview
 
-> 💡 **Overview**
-> Persona is a local, privacy-first assistant that builds a digital clone of your writing style and couples it with a complete knowledge base of your experiences. It enables you to draft email replies and write customized cover letters that sound like *you*, rather than generic AI output.
+Persona is a local assistant for writing email replies and cover letters in your own style. It learns from your writing samples, combines that voice profile with your personal knowledge base, and drafts text using the AI provider you configure.
 
----
+The goal is not to send messages automatically. The goal is to create strong drafts that you can review, edit, and approve.
 
-## 🚀 Quick Start Guide
+![Persona dashboard](docs/images/dashboard.png)
 
-### 1. Initialize the Server
-Run the local backend server from your project folder:
+## Quick Start
+
+1. Start the server:
+
 ```bash
 python server.py
 ```
-*The server will start listening at `http://localhost:8080`.*
 
-### 2. Configure Settings
-1. Navigate to the **Settings** tab.
-2. Enter your **Gemini API Key** (get a free key at [Google AI Studio](https://aistudio.google.com/)).
-3. Select your preferred model (e.g., `gemini-1.5-flash`).
+2. Open the app:
 
-### 3. Create your Writing Persona
-1. Go to the **Writing Profile** tab.
-2. Add at least 3 samples of writing you've done in the past (emails, blog posts, messages).
-3. Click **Analyze Writing Style**.
+```text
+http://localhost:8080
+```
 
-### 4. Input Knowledge Base
-1. Go to the **Knowledge Base** tab.
-2. Fill out your work history, projects, bio, and other relevant facts.
+3. Go to Settings.
+4. Choose Gemini or OpenAI.
+5. Paste your API key.
+6. Save the settings.
+7. Add writing samples.
+8. Fill out the Knowledge Base.
+9. Draft emails or cover letters.
 
----
+## Settings
 
-## 🛠️ Main Features
+Use Settings to choose the model provider and model.
 
-<details>
-<summary><b>🔍 Style Analyzer</b></summary>
+![Persona settings](docs/images/settings.png)
 
-The style analyzer processes your text samples to build a multi-dimensional profile covering:
-- **Tone & Warmth**: How casual, professional, or friendly you are.
-- **Structural Patterns**: Average sentence lengths, punctuation style (e.g., exclamation usage), and formatting habits.
-- **Greetings & Sign-offs**: How you start and end your letters.
-- **Signature Vocabulary**: Specific phrases or words you use frequently.
-</details>
+Provider options:
 
-<details>
-<summary><b>💼 Cover Letter Builder</b></summary>
+- Google Gemini
+- OpenAI
 
-Combines your CV data with the target job details:
-- Paste in a job description and company name.
-- Select specific experience areas to highlight.
-- Persona scans your knowledge base, identifies matching achievements, and drafts a letter in your voice.
-</details>
+The API key is stored locally in `data/settings.json`. That file is ignored by Git.
 
-<details>
-<summary><b>📧 Email Reply Assistant</b></summary>
+## Writing Profile
 
-Drafts context-aware email replies:
-- Paste the incoming email.
-- Give a brief command (e.g., *"Say I cannot make it but propose Thursday afternoon"*).
-- Persona constructs the draft incorporating your custom style profile and any required schedule information.
-</details>
+The Writing Profile tab stores examples of your previous writing. These can be past emails, cover letters, messages, or other text that sounds like you.
 
----
+After you add samples, run the analyzer. Persona creates a style profile that describes:
 
-## 🔒 Privacy & Data Storage
+- Tone
+- Warmth
+- Formality
+- Sentence rhythm
+- Greeting style
+- Sign-off style
+- Common phrases
+- Formatting habits
 
-> 🛡️ **Local-First Architecture**
-> All files, writing samples, resume data, and API keys are stored directly on your computer inside the `/data` directory:
-> - `data/settings.json` — API configuration (ignored by Git).
-> - `data/knowledge.json` — Professional CV history & bio data.
-> - `data/profile.json` — Your analyzed style attributes.
-> - `data/examples/` — Raw text samples uploaded by you.
+## Knowledge Base
+
+The Knowledge Base stores the facts Persona should use when writing:
+
+- Personal bio
+- Work history
+- Education
+- Skills
+- Projects
+- Custom notes and documents
+
+This helps the assistant write with accurate details instead of inventing background information.
+
+## Email Replier
+
+Use Email Replier when you receive an email and want a draft response.
+
+Typical workflow:
+
+1. Paste the incoming email.
+2. Add brief instructions, such as "politely decline and suggest next week."
+3. Generate a draft.
+4. Review and edit before sending from your normal email client.
+
+## Cover Letter Assistant
+
+Use Cover Letter Assistant for job applications.
+
+Typical workflow:
+
+1. Paste the job description.
+2. Add company or role details.
+3. Generate a cover letter.
+4. Review the facts and tune the final wording.
+
+## Privacy
+
+Persona is local-first. These private files are ignored by Git:
+
+- `data/settings.json`
+- `data/knowledge.json`
+- `data/profile.json`
+- `data/examples/*.txt`
+
+Only code, docs, and placeholder files should be pushed to GitHub.
+
+## Current Roadmap
+
+- Add Gmail draft integration with explicit approval before sending.
+- Add local document upload and search.
+- Improve writing style calibration.
+- Add export to text, Markdown, or PDF.
+- Add tests for server API routes and provider dispatch.

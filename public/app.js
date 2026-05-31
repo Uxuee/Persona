@@ -67,6 +67,11 @@ async function initApp() {
     await fetchWritingSamples();
     await fetchKnowledgeBase();
     await fetchVoiceProfile();
+
+    const initialTab = window.location.hash.replace('#', '');
+    if (initialTab && document.getElementById(`tab-${initialTab}`)) {
+        switchTab(initialTab);
+    }
     
     // Refresh Icons
     lucide.createIcons();
@@ -77,6 +82,9 @@ async function initApp() {
  */
 function switchTab(tabId) {
     state.activeTab = tabId;
+    if (window.location.hash !== `#${tabId}`) {
+        history.replaceState(null, '', `#${tabId}`);
+    }
     
     // Toggle Nav Buttons
     const navItems = document.querySelectorAll('.nav-item');
@@ -205,12 +213,17 @@ function updateStatusUI() {
 
 function markChecklistItem(element, checked) {
     if (!element) return;
+    const iconName = checked ? 'check-circle-2' : 'circle';
+    const existingIcon = element.querySelector('i, svg');
+
     if (checked) {
         element.className = 'checked';
-        element.querySelector('i').setAttribute('data-lucide', 'check-circle-2');
     } else {
         element.className = 'unchecked';
-        element.querySelector('i').setAttribute('data-lucide', 'circle');
+    }
+
+    if (existingIcon) {
+        existingIcon.outerHTML = `<i data-lucide="${iconName}"></i>`;
     }
     lucide.createIcons();
 }
