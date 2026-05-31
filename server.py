@@ -48,6 +48,49 @@ def call_gemini(api_key, model, prompt):
                 pass
         return None, str(e)
 
+def call_openai(api_key, model, prompt):
+    """
+    Calls the OpenAI Chat Completions API using urllib.request (zero-dependency).
+    """
+    url = "https://api.openai.com/v1/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}"
+    }
+    
+    body = {
+        "model": model,
+        "messages": [
+            {"role": "user", "content": prompt}
+        ]
+    }
+    
+    req = urllib.request.Request(url, data=json.dumps(body).encode('utf-8'), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req) as response:
+            res_data = json.loads(response.read().decode('utf-8'))
+            if "choices" in res_data and len(res_data["choices"]) > 0:
+                text = res_data["choices"][0]["message"]["content"]
+                return text, None
+            return None, "Empty response from OpenAI API"
+    except Exception as e:
+        if hasattr(e, 'read'):
+            try:
+                err_content = e.read().decode('utf-8')
+                return None, f"OpenAI API Error: {err_content}"
+            except:
+                pass
+        return None, str(e)
+
+def call_llm(api_key, provider, model, prompt):
+    """
+    Dispatches request to either Gemini or OpenAI.
+    """
+    if provider == "openai":
+        return call_openai(api_key, model, prompt)
+    else:
+        return call_gemini(api_key, model, prompt)
+
 class PersonaHTTPHandler(http.server.BaseHTTPRequestHandler):
     def end_headers(self):
         # Disable caching for API responses
@@ -139,11 +182,13 @@ class PersonaHTTPHandler(http.server.BaseHTTPRequestHandler):
                     else:
                         settings['apiKey'] = ""
                         settings['apiKeyMasked'] = ""
+                    if 'provider' not in settings:
+                        settings['provider'] = 'gemini'
                     self.send_json(settings)
                 except Exception as e:
                     self.send_json({"error": str(e)}, 500)
             else:
-                self.send_json({"apiKey": "", "apiKeyMasked": "", "model": "gemini-1.5-flash"})
+                self.send_json({"apiKey": "", "apiKeyMasked": "", "model": "gemini-1.5-flash", "provider": "gemini"})
                 
         elif path == "/api/examples":
             examples = []
@@ -210,6 +255,7 @@ class PersonaHTTPHandler(http.server.BaseHTTPRequestHandler):
                 new_key = current_settings['apiKey']
                 
             current_settings['apiKey'] = new_key
+            current_settings['provider'] = data.get('provider', 'gemini').strip()
             current_settings['model'] = data.get('model', 'gemini-1.5-flash').strip()
             
             try:
@@ -271,6 +317,7 @@ class PersonaHTTPHandler(http.server.BaseHTTPRequestHandler):
                 return
                 
             api_key = settings.get('apiKey', '').strip()
+            provider = settings.get('provider', 'gemini').strip()
             model = settings.get('model', 'gemini-1.5-flash').strip()
             if not api_key:
                 self.send_json({"error": "API Key is missing. Configure it in Settings tab."}, 400)
@@ -313,7 +360,7 @@ Extract their style details and output EXACTLY a JSON object with this schema:
 
 Do not wrap the output in markdown block like ```json. Output raw JSON only.
 """
-            res, err = call_gemini(api_key, model, prompt)
+            res, err = call_llm(api_key, provider, model, prompt)
             if err:
                 self.send_json({"error": err}, 500)
                 return
@@ -347,6 +394,7 @@ Do not wrap the output in markdown block like ```json. Output raw JSON only.
             with open(settings_path, 'r', encoding='utf-8') as f:
                 settings = json.load(f)
             api_key = settings.get('apiKey', '').strip()
+            provider = settings.get('provider', 'gemini').strip()
             model = settings.get('model', 'gemini-1.5-flash').strip()
             
             p_path = DATA_DIR / "profile.json"
@@ -403,7 +451,7 @@ Compose the response. Make sure to:
 3. Do not include markdown email wrapper blocks (like 'Subject:' or 'Dear receiver'), just the email content itself.
 4. No meta-explanations. Just output the final draft.
 """
-            res, err = call_gemini(api_key, model, prompt)
+            res, err = call_llm(api_key, provider, model, prompt)
             if err:
                 self.send_json({"error": err}, 500)
             else:
@@ -418,6 +466,7 @@ Compose the response. Make sure to:
             with open(settings_path, 'r', encoding='utf-8') as f:
                 settings = json.load(f)
             api_key = settings.get('apiKey', '').strip()
+            provider = settings.get('provider', 'gemini').strip()
             model = settings.get('model', 'gemini-1.5-flash').strip()
             
             p_path = DATA_DIR / "profile.json"
@@ -495,7 +544,7 @@ Write a customized cover letter that connects the candidate's actual achievement
 4. Keep it concise, engaging, and professional.
 5. Return the final cover letter text directly. Do not output subject lines unless standard, do not output explanations.
 """
-            res, err = call_gemini(api_key, model, prompt)
+            res, err = call_llm(api_key, provider, model, prompt)
             if err:
                 self.send_json({"error": err}, 500)
             else:

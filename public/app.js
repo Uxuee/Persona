@@ -224,6 +224,11 @@ async function fetchSettings() {
         state.settings = await res.json();
         
         // Populate settings inputs
+        const providerSelect = document.getElementById('settings-provider');
+        if (providerSelect) {
+            providerSelect.value = state.settings.provider || 'gemini';
+        }
+
         const keyInput = document.getElementById('settings-apikey');
         if (keyInput) {
             keyInput.value = state.settings.apiKeyMasked || '';
@@ -245,6 +250,7 @@ async function saveSettings(event) {
     btn.disabled = true;
     btn.classList.add('glowing-progress');
 
+    const provider = document.getElementById('settings-provider').value;
     const apiKey = document.getElementById('settings-apikey').value.strip ? document.getElementById('settings-apikey').value.strip() : document.getElementById('settings-apikey').value.trim();
     const model = document.getElementById('settings-model').value;
 
@@ -252,7 +258,7 @@ async function saveSettings(event) {
         const res = await fetch('/api/settings', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ apiKey, model })
+            body: JSON.stringify({ apiKey, provider, model })
         });
         const data = await res.json();
         
@@ -269,6 +275,16 @@ async function saveSettings(event) {
     } finally {
         btn.disabled = false;
         btn.classList.remove('glowing-progress');
+    }
+}
+
+function onProviderChange() {
+    const provider = document.getElementById('settings-provider').value;
+    const modelSelect = document.getElementById('settings-model');
+    if (provider === 'openai') {
+        modelSelect.value = 'gpt-4o-mini';
+    } else {
+        modelSelect.value = 'gemini-1.5-flash';
     }
 }
 

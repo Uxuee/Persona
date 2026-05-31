@@ -372,12 +372,19 @@
                     <div class="settings-container max-w-600">
                         <div class="card">
                             <h3>API Settings</h3>
-                            <p class="form-desc">Provide your Gemini API key from Google AI Studio. This key is stored locally and used only to communicate with the official API.</p>
+                            <p class="form-desc">Provide your Gemini API key from Google AI Studio or OpenAI API key from platform.openai.com. Stored securely on your local disk.</p>
                             <form onsubmit="saveSettings(event)">
                                 <div class="form-group">
-                                    <label for="settings-apikey">Gemini API Key</label>
+                                    <label for="settings-provider">API Provider</label>
+                                    <select id="settings-provider" onchange="onProviderChange()">
+                                        <option value="gemini">Google Gemini</option>
+                                        <option value="openai">OpenAI (ChatGPT)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-apikey">API Key</label>
                                     <div class="input-password-wrapper">
-                                        <input type="password" id="settings-apikey" placeholder="Paste AI Studio API Key (AIzaSy...)">
+                                        <input type="password" id="settings-apikey" placeholder="Paste API Key (AIzaSy... or sk-...)">
                                         <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('settings-apikey')">
                                             <i data-lucide="eye" id="toggle-eye-icon"></i>
                                         </button>
@@ -387,10 +394,16 @@
                                 <div class="form-group">
                                     <label for="settings-model">Model Selection</label>
                                     <select id="settings-model">
-                                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Default - Fast & Economic)</option>
-                                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (New - Smart & Fast)</option>
-                                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Best for complex reasoning)</option>
-                                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Ultra Smart)</option>
+                                        <optgroup label="Google Gemini" id="optgroup-gemini">
+                                            <option value="gemini-1.5-flash">Gemini 1.5 Flash (Default - Fast)</option>
+                                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (New & Responsive)</option>
+                                            <option value="gemini-1.5-pro">Gemini 1.5 Pro (Best logic)</option>
+                                        </optgroup>
+                                        <optgroup label="OpenAI ChatGPT" id="optgroup-openai">
+                                            <option value="gpt-4o-mini">GPT-4o Mini (Default - Fast & Smart)</option>
+                                            <option value="gpt-4o">GPT-4o (Premium - High Reasoning)</option>
+                                            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                                        </optgroup>
                                     </select>
                                 </div>
                                 <div class="form-actions">
