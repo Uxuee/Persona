@@ -1,0 +1,18 @@
+# Ignore sensitive user settings and credentials
+data/settings.json
+
+# Ignore personal knowledge base and generated style profiles
+data/knowledge.json
+data/profile.json
+data/examples/*.txt
+
+# Keep data directories but empty
+!data/examples/.gitkeep
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Local environments
+.env
+.env.local
