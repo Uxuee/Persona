@@ -1,3 +1,10 @@
+// Fallback if Lucide Icons CDN fails to load
+if (typeof lucide === 'undefined') {
+    window.lucide = {
+        createIcons: () => { console.warn('Lucide icons failed to load or offline.'); }
+    };
+}
+
 // Application State
 let state = {
     activeTab: 'dashboard',
@@ -139,7 +146,8 @@ async function fetchStatus() {
         state.status = data;
         updateStatusUI();
     } catch (e) {
-        showToast('Error loading server status', 'error');
+        console.error("fetchStatus failed:", e);
+        showToast('Error loading server status: ' + e.message, 'error');
     }
 }
 
@@ -226,7 +234,8 @@ async function fetchSettings() {
             modelSelect.value = state.settings.model || 'gemini-1.5-flash';
         }
     } catch (e) {
-        showToast('Error loading API settings', 'error');
+        console.error("fetchSettings failed:", e);
+        showToast('Error loading API settings: ' + e.message, 'error');
     }
 }
 
@@ -255,7 +264,8 @@ async function saveSettings(event) {
             showToast(data.error || 'Failed to save settings', 'error');
         }
     } catch (e) {
-        showToast('Connection error occurred while saving settings', 'error');
+        console.error("saveSettings failed:", e);
+        showToast('Connection error occurred while saving settings: ' + e.message, 'error');
     } finally {
         btn.disabled = false;
         btn.classList.remove('glowing-progress');
